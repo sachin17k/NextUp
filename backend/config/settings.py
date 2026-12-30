@@ -1,7 +1,7 @@
 import os
 from datetime import timedelta
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 
 from dotenv import load_dotenv
 
@@ -38,6 +38,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "corsheaders.middleware.CorsMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -74,6 +75,10 @@ DB_ENGINE = os.getenv("DB_ENGINE", "postgresql").lower().strip()
 if DATABASE_URL:
     parsed = urlparse(DATABASE_URL)
     if parsed.scheme in ("postgres", "postgresql"):
+        query_params = parse_qs(parsed.query)
+        db_options = {}
+        if "sslmode" in query_params and query_params["sslmode"]:
+            db_options["sslmode"] = query_params["sslmode"][0]
         DATABASES = {
             "default": {
                 "ENGINE": "django.db.backends.postgresql",
@@ -82,6 +87,7 @@ if DATABASE_URL:
                 "PASSWORD": parsed.password or "",
                 "HOST": parsed.hostname or "localhost",
                 "PORT": str(parsed.port or 5432),
+                **({"OPTIONS": db_options} if db_options else {}),
             }
         }
     elif parsed.scheme == "sqlite":
@@ -130,7 +136,7 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-# CORS
+# CORS & CSRF
 CORS_ALLOWED_ORIGINS = [
     origin.strip()
     for origin in os.getenv(
@@ -140,6 +146,12 @@ CORS_ALLOWED_ORIGINS = [
     if origin.strip()
 ]
 CORS_ALLOW_CREDENTIALS = True
+
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv("CSRF_TRUSTED_ORIGINS", "").split(",")
+    if origin.strip()
+]
 
 # REST Framework
 REST_FRAMEWORK = {
