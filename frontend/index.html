@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SCHOENEN DIS LLP</title>
+    <meta
+      name="description"
+      content="SCHOENEN DIS LLP — Internal project and task management portal."
+    />
+    <meta property="og:title" content="SCHOENEN DIS LLP" />
+    <meta
+      property="og:description"
+      content="Manage projects, track task deadlines, review submissions, and calculate automatic performance points."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Task Portal — Internal Project &amp; Task Management" />
+    <meta
+      name="twitter:description"
+      content="Focused internal task assignments, reviews, and performance tracking."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Prevent theme flash before React mounts -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("tp-theme");
+          var theme = saved === "light" || saved === "dark" ? saved : "dark";
+          document.documentElement.classList.remove("dark", "light");
+          document.documentElement.classList.add(theme);
+          document.documentElement.style.colorScheme = theme;
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
